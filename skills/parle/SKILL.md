@@ -28,3 +28,10 @@ Termine la boucle si la transcription contient « stop », « on arrête », « 
 ## Coupure du son
 
 `touch ~/.claude/voice/.mute` coupe la voix, `rm ~/.claude/voice/.mute` la rétablit.
+
+## Coût
+
+- L'écoute et la voix sont locales : le modèle ne sert qu'à rédiger les réponses. Le coût vient surtout de la relecture du contexte à chaque requête (mesuré : 13 % de surcoût propre au vocal, surtout des relances d'écoute après un silence).
+- Pour des questions simples, proposer une session courte (`/clear`) sur un modèle léger (`/model`, Haiku). Garder le modèle courant pour les décisions critiques (sécurité, architecture).
+- Quand le contexte devient très long, suggérer `/clear` ou une nouvelle session avant de continuer en vocal.
+- `listen.sh` réessaie en silence pendant ~60 s avant de rendre la main (`VOICE_LISTEN_START_S`, défaut 45) : un silence n'est pas à relancer à chaque fois.

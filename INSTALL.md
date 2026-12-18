@@ -54,6 +54,14 @@ Puis dans Claude Code : poser une question au clavier (la réponse est lue), pui
 | Changer de micro (macOS) | `~/.claude/voice/mic_setup.sh` |
 | Arrêter le serveur whisper | `pkill -f whisper_server.py` (s'arrête seul après 30 min d'inactivité) |
 
+## Coût d'usage
+
+L'écoute (whisper) et la voix (piper) sont locales et gratuites : seul le modèle de Claude Code est facturé, et il ne rédige que les réponses. Le coût vient surtout de la relecture du contexte à chaque requête.
+
+- **Silences** : `listen.sh` réessaie en silence (un seul bip) tant qu'aucune parole n'est entendue, puis rend la main après environ une minute. Cela évite qu'une requête soit consommée à chaque silence de 15 s. Réglage : `VOICE_LISTEN_START_S` (défaut `45` : plus aucune tentative démarrée après ce délai en secondes ; le total reste sous le délai de 90 s de l'outil Bash).
+- **Questions simples** : ouvrir une session courte (`/clear`) sur un modèle léger (`/model`, Haiku), et garder le modèle courant pour les décisions critiques.
+- **Contexte long** : le coût de chaque requête croît avec la taille du contexte (et certains modèles légers passent à une grille plus chère au-delà de 100 000 tokens) ; suggérer `/clear` ou une nouvelle session avant de continuer en vocal.
+
 ## Dépannage
 
 | Symptôme | Cause / solution |
