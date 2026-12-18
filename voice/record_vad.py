@@ -36,10 +36,14 @@ def configured_mic():
 
 
 def mic_choice():
-    """(entrée avfoundation, numéro de canal ou None) : variables d'environnement, sinon mic.conf, sinon défaut."""
+    """(entrée avfoundation, numéro de canal ou None) : mic.conf (choix de mic_setup.sh, plus récent qu'une variable
+    héritée de l'environnement), sinon variables d'environnement, sinon défaut."""
+    conf = configured_mic()
+    if conf:
+        return conf
     if os.environ.get("VOICE_MIC_INPUT"):
         return os.environ["VOICE_MIC_INPUT"], os.environ.get("VOICE_MIC_CHANNEL")
-    return configured_mic() or (":default", None)
+    return ":default", None
 
 
 def capture_command():
@@ -106,7 +110,8 @@ def main(out_path):
 
     if not started:
         print(f"[voice] aucune parole : micro {' entrée '.join(filter(None, mic_choice()))}, pic {peak:.0f} pour un seuil de {threshold or 0:.0f}. "
-              "Lancer ~/.claude/voice/mic_setup.sh si le niveau est trop bas.", file=sys.stderr)
+              "Lancer ~/.claude/voice/mic_setup.sh si le niveau est trop bas "
+              "(si le pic est à 0 : micro mal choisi, ou accès au micro refusé au terminal dans les réglages macOS).", file=sys.stderr)
         return 1
     with wave.open(out_path, "wb") as w:
         w.setnchannels(1)
