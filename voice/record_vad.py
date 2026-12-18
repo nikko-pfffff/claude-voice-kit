@@ -1,0 +1,120 @@
+#!/usr/bin/env python
+"""Enregistre au micro (Pulse) : attend la parole, s'arrête après un silence, écrit un wav 16 kHz mono.
+
+Usage : record_vad.py sortie.wav
+Codes de sortie : 0 = parole enregistrée, 1 = aucune parole détectée.
+"""
+import os
+import subprocess
+import sys
+import wave
+
+import numpy as np
+
+RATE = 16000
+CHUNK = RATE * 30 // 1000          # 30 ms
+CHUNK_BYTES = CHUNK * 2
+SILENCE_END_S = 1.5                # silence qui clôt la phrase
+WAIT_SPEECH_S = 15                 # attente max avant la première parole
+MAX_S = 30                         # durée max d'enregistrement
+CALIBRATION_S = 0.3
+MIN_THRESHOLD = 250                # RMS int16 (~ -42 dBFS)
+MAX_THRESHOLD = 1200               # RMS int16 (~ -31 dBFS)
+MIN_SPEECH_CHUNKS = 5              # ~150 ms de parole pour valider
+
+
+CONF = os.path.expanduser("~/.claude/voice/mic.conf")
+
+
+def configured_mic():
+    """Micro choisi par mic_setup.sh : « :INDEX [ENTREE] », ex. ':1 1'. Absent = micro par défaut de macOS."""
+    try:
+        parts = open(CONF).read().split()
+    except OSError:
+        return None
+    return (parts[0], parts[1] if len(parts) > 1 else None) if parts else None
+
+
+def mic_choice():
+    """(entrée avfoundation, numéro de canal ou None) : variables d'environnement, sinon mic.conf, sinon défaut."""
+    if os.environ.get("VOICE_MIC_INPUT"):
+        return os.environ["VOICE_MIC_INPUT"], os.environ.get("VOICE_MIC_CHANNEL")
+    return configured_mic() or (":default", None)
+
+
+def capture_command():
+    """Commande qui écrit du PCM s16le 16 kHz mono sur stdout."""
+    if sys.platform == "darwin":
+        # VOICE_MIC_INPUT permet de choisir le micro (liste : ffmpeg -f avfoundation -list_devices true -i "").
+        mic, chan = mic_choice()
+        # VOICE_MIC_CHANNEL=N garde la seule entrée N (ex. interface audio avec un micro sur l'entrée 1)
+        # au lieu de mélanger toutes les entrées en mono, ce qui diviserait le niveau.
+        mono = ["-af", f"pan=mono|c0=c{int(chan) - 1}"] if chan else ["-ac", "1"]
+        return ["ffmpeg", "-loglevel", "error", "-f", "avfoundation", "-i", mic,
+                *mono, "-ar", str(RATE), "-f", "s16le", "-"]
+    return ["parecord", "--raw", "--format=s16le", f"--rate={RATE}", "--channels=1", "--latency-msec=30"]
+
+
+def rms(buf):
+    samples = np.frombuffer(buf, np.int16).astype(np.float32)
+    return float(np.sqrt(np.mean(samples ** 2))) if samples.size else 0.0
+
+
+def main(out_path):
+    proc = subprocess.Popen(capture_command(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    frames, noise, threshold = [], [], None
+    speech_chunks = silent_run = total = 0
+    peak = 0.0
+    started = False
+    silence_limit = int(SILENCE_END_S * 1000 / 30)
+    try:
+        while True:
+            buf = proc.stdout.read(CHUNK_BYTES)
+            if len(buf) < CHUNK_BYTES:
+                break
+            total += 1
+            level = rms(buf)
+            if threshold is None:
+                noise.append(level)
+                if len(noise) * 0.03 >= CALIBRATION_S:
+                    # Niveau le plus calme de la fenêtre (on peut déjà parler) ; seuil plafonné pour rester sous une voix normale.
+                    threshold = min(MAX_THRESHOLD, max(MIN_THRESHOLD, 3 * float(np.percentile(noise, 20))))
+                continue
+            peak = max(peak, level)
+            if level > threshold:
+                speech_chunks += 1
+                silent_run = 0
+                if speech_chunks >= MIN_SPEECH_CHUNKS:
+                    started = True
+            else:
+                silent_run += 1
+            if started or speech_chunks:
+                frames.append(buf)
+            elif len(frames) < 10:
+                frames.append(buf)  # petit préambule avant la parole
+            else:
+                frames = frames[-9:] + [buf]
+            if started and silent_run >= silence_limit:
+                break
+            if not started and total * 0.03 > WAIT_SPEECH_S:
+                break
+            if total * 0.03 > MAX_S:
+                break
+    finally:
+        proc.terminate()
+        proc.wait()
+
+    if not started:
+        print(f"[voice] aucune parole : micro {' entrée '.join(filter(None, mic_choice()))}, pic {peak:.0f} pour un seuil de {threshold or 0:.0f}. "
+              "Lancer ~/.claude/voice/mic_setup.sh si le niveau est trop bas.", file=sys.stderr)
+        return 1
+    with wave.open(out_path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(b"".join(frames))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))
