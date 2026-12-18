@@ -5,7 +5,7 @@ import json
 import re
 import sys
 
-MAX_CHARS = 900
+MAX_CHARS = 4000
 
 
 def last_assistant_text(path):
@@ -39,6 +39,7 @@ def clean(text):
     text = re.sub(r"^\s*[-*]{3,}\s*$", " ", text, flags=re.M)     # séparateurs
     text = re.sub(r"^\s*#+\s*", "", text, flags=re.M)             # titres
     text = re.sub(r"^\s*[-*+]\s+", "", text, flags=re.M)          # puces
+    text = text.replace("%", " pour cent").replace("$", " dollars")  # lus au lieu d'être ignorés
     text = re.sub(r"[*_~>]+", "", text)                           # emphase / citations
     text = re.sub(r"[^\w\s.,;:!?'’()\-éèêëàâäîïôöùûüçœÉÈÀÇ]", " ", text)  # emojis, symboles
     # Les paragraphes restent séparés par une ligne vide : speak.sh y insère une pause.
