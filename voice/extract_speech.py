@@ -63,8 +63,8 @@ def main():
     text = data.get("last_assistant_message")
     if not text and data.get("transcript_path"):
         text = last_assistant_text(data["transcript_path"])
-    # Si la réponse se termine par une ligne « 🔊 ... », seule cette version condensée est lue.
-    m = re.search(r"^\s*🔊\s*(.+?)\s*$", text or "", flags=re.M)
+    # Si la réponse se termine par une ligne « 🔊 ... » (éventuellement dans un commentaire HTML <!-- -->, masqué à l'écran), seule cette version condensée est lue.
+    m = re.search(r"^\s*(?:<!--\s*)?🔊\s*(.+?)\s*(?:-->)?\s*$", text or "", flags=re.M)
     if m:
         text = m.group(1)
     print(truncate(clean(text or "")))
