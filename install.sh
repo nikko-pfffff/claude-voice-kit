@@ -52,7 +52,7 @@ path, cmd = sys.argv[1], sys.argv[2]
 cfg = json.load(open(path)) if os.path.exists(path) else {}
 stops = cfg.setdefault("hooks", {}).setdefault("Stop", [])
 if not any(h.get("command") == cmd for e in stops for h in e.get("hooks", [])):
-    stops.append({"hooks": [{"type": "command", "command": cmd}]})
+    stops.append({"hooks": [{"type": "command", "command": cmd, "timeout": 240}]})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(cfg, open(path, "w"), indent=2, ensure_ascii=False)
     print("hook ajouté")

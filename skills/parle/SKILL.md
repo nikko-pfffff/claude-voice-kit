@@ -7,22 +7,19 @@ description: Conversation vocale locale. Écoute l'utilisateur au micro (faster-
 
 ## Boucle
 
-1. Premier tour : lance `~/.claude/voice/listen.sh` avec Bash (timeout 90000 ms). Le script bipe, enregistre jusqu'à ~1,5 s de silence, puis imprime la transcription française sur stdout.
-2. Sortie vide : relance l'écoute sans rien dire (3 silences d'affilée = arrêt de la boucle, dis-le).
-3. Traite la transcription comme le message de l'utilisateur et prépare ta réponse (outils autorisés si la demande l'exige).
-4. Tours suivants : **ne termine pas ton tour par du texte seul** (le hook Stop ne lit qu'en fin de boucle). Lance `~/.claude/voice/reply_listen.sh "<ta réponse parlée>"` : il lit la réponse à voix haute puis écoute la suite. **Règle d'affichage, à chaque tour sans exception : le message commence par la réponse écrite en texte normal (c'est la seule trace lisible à l'écran, l'appel du script est replié), PUIS l'appel du script avec le même texte.** Pas d'appel d'outil sans texte avant. Ne mets jamais la réponse uniquement dans l'argument du script, même pour une réponse très courte.
-5. Reviens à l'étape 2.
-
-À l'arrêt de la boucle, lance `touch ~/.claude/voice/.speak_next` puis termine par ta réponse finale : le hook Stop la lit une seule fois (hors `/parle`, rien n'est lu). Garde-la courte. Si l'arrêt vient d'un message tapé au clavier, ne crée pas le drapeau.
+1. Début : `touch ~/.claude/voice/.loop`, puis lance `~/.claude/voice/listen.sh` avec Bash (timeout 90000 ms). Le script bipe, enregistre jusqu'à ~1,5 s de silence, puis imprime la transcription française sur stdout. Sortie vide : relance l'écoute (3 silences d'affilée = arrêt, dis-le et `rm ~/.claude/voice/.loop`).
+2. Traite la transcription comme le message de l'utilisateur (outils autorisés si la demande l'exige).
+3. **Chaque réponse est un message normal, affiché à l'écran, qui se termine par une dernière ligne `🔊 <version parlée>`.** Ne lance aucun script pour répondre : termine simplement ton tour. Le hook Stop lit la ligne 🔊, écoute l'utilisateur, puis te renvoie sa transcription comme « Message vocal de l'utilisateur : … » (traite-la comme son message, retour à l'étape 2). « (silence) » = rien entendu, réponds par une ligne 🔊 minimale ou rien de plus.
+4. Le texte à l'écran peut être complet et détaillé. La ligne 🔊 est la version condensée mais fidèle : toutes les informations essentielles (résultat, décision, question posée), 2 à 4 phrases naturelles, jamais télégraphique.
 
 ## Arrêt
 
-Termine la boucle si la transcription contient « stop », « on arrête », « c'est bon pour aujourd'hui » ou équivalent, ou si l'utilisateur tape un message au clavier.
+La boucle s'arrête d'elle-même (le hook supprime `.loop`) si la transcription contient « stop », « on arrête », « c'est bon pour aujourd'hui » ou équivalent, ou si l'utilisateur tape un message au clavier.
 
 ## Style de réponse (elle sera lue à voix haute)
 
-- Phrases courtes et naturelles, 1 à 3 phrases, en français.
-- Pas de tableaux, de listes, de code ni d'URL dans la partie parlée. Si un résultat technique doit être montré, dis-le en une phrase et affiche-le à l'écran.
+- Ligne 🔊 : phrases naturelles en français, 2 à 4 phrases, sans emoji ni mise en forme.
+- Pas de tableaux, de listes, de code ni d'URL dans la ligne 🔊. Si un résultat technique doit être montré, dis-le en une phrase et affiche-le à l'écran.
 - La transcription peut contenir des erreurs de reconnaissance : en cas de doute sur une demande destructive, redemande confirmation à voix haute avant d'agir.
 
 ## Coupure du son
