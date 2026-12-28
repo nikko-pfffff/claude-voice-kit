@@ -12,6 +12,8 @@ description: Conversation vocale locale. Écoute l'utilisateur au micro (faster-
 3. **Chaque réponse est un message normal, affiché à l'écran, qui se termine par une dernière ligne `🔊 <version parlée>` (1 à 3 phrases) seulement si le texte écrit dépasse ~3 phrases ou contient du contenu à montrer (tableau, code, liste).** Si la réponse écrite est déjà courte (1 à 3 phrases), n'ajoute pas de ligne 🔊 : le hook lit alors tout le texte, sans tokens en plus. Ne lance aucun script pour répondre : termine simplement ton tour. Le hook Stop lit la ligne 🔊, écoute l'utilisateur, puis te renvoie sa transcription comme « Message vocal de l'utilisateur : … » (traite-la comme son message, retour à l'étape 2). « (silence) » = rien entendu, réponds par une ligne 🔊 minimale ou rien de plus.
 4. Le texte à l'écran peut être complet et détaillé. La ligne 🔊 est la version condensée mais fidèle : toutes les informations essentielles (résultat, décision, question posée), 2 à 4 phrases naturelles, jamais télégraphique.
 
+5. **Moment du `/clear`** : seulement entre deux sujets (tâche terminée, changement de thème), jamais au milieu d'une décision. Après un `/clear`, relance aussitôt `/parle` pour retrouver ces règles, puis continue la boucle.
+
 ## Arrêt
 
 La boucle s'arrête d'elle-même (le hook supprime `.loop`) si la transcription contient « stop », « on arrête », « c'est bon pour aujourd'hui » ou équivalent, ou si l'utilisateur tape un message au clavier.
