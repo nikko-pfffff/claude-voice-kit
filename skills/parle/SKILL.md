@@ -9,7 +9,7 @@ description: Conversation vocale locale. Écoute l'utilisateur au micro (faster-
 
 1. Début : `touch ~/.claude/voice/.loop`, puis lance `~/.claude/voice/listen.sh` avec Bash (timeout 90000 ms). Le script bipe, enregistre jusqu'à ~1,5 s de silence, puis imprime la transcription française sur stdout. Sortie vide : relance l'écoute (3 silences d'affilée = arrêt, dis-le et `rm ~/.claude/voice/.loop`).
 2. Traite la transcription comme le message de l'utilisateur (outils autorisés si la demande l'exige).
-3. **Chaque réponse est un message normal, affiché à l'écran, qui se termine par une dernière ligne `<!-- 🔊 <version parlée> -->` (commentaire HTML : lu par le hook, masqué à l'écran).** Ne lance aucun script pour répondre : termine simplement ton tour. Le hook Stop lit la ligne 🔊, écoute l'utilisateur, puis te renvoie sa transcription comme « Message vocal de l'utilisateur : … » (traite-la comme son message, retour à l'étape 2). « (silence) » = rien entendu, réponds par une ligne 🔊 minimale ou rien de plus.
+3. **Chaque réponse est un message normal, affiché à l'écran, qui se termine par une dernière ligne `🔊 <version parlée>`, courte (1 à 3 phrases) pour limiter les tokens.** Ne lance aucun script pour répondre : termine simplement ton tour. Le hook Stop lit la ligne 🔊, écoute l'utilisateur, puis te renvoie sa transcription comme « Message vocal de l'utilisateur : … » (traite-la comme son message, retour à l'étape 2). « (silence) » = rien entendu, réponds par une ligne 🔊 minimale ou rien de plus.
 4. Le texte à l'écran peut être complet et détaillé. La ligne 🔊 est la version condensée mais fidèle : toutes les informations essentielles (résultat, décision, question posée), 2 à 4 phrases naturelles, jamais télégraphique.
 
 ## Arrêt
