@@ -3,6 +3,6 @@ __pycache__/
 venv/
 *.sock
 .mute
-.speak_next
+.last_speech
 mic.conf
 *.tar.gz

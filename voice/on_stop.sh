@@ -1,33 +1,59 @@
 #!/usr/bin/env bash
-# Hook Stop. Deux modes :
-# - boucle /parle (drapeau .loop) : lit la ligne « 🔊 » de la réponse, écoute l'utilisateur, puis relance la
-#   conversation avec la transcription (decision=block). Le texte complet reste affiché à l'écran.
-#   Fin de boucle : mot d'arrêt, ou 3 silences d'affilée (compteur dans .loop).
-# - sortie de /parle (drapeau .speak_next) : lit la réponse finale une seule fois.
+# Hook Stop, boucle /parle (drapeau .loop) : lit la ligne « 🔊 » de la réponse, écoute l'utilisateur, puis relance
+# la conversation avec la transcription (decision=block). Le texte complet reste affiché à l'écran.
+# Si l'utilisateur demande de répéter, la dernière lecture (.last_speech) est redite sans réveiller le modèle.
+# Fin de boucle : mot d'arrêt, ou ~2 min de silence (le hook réécoute seul, sans réveiller le modèle).
 # Ne doit jamais bloquer ni échouer bruyamment.
 DIR="$HOME/.claude/voice"
 . "$DIR/audio.sh"
 
 input="$(cat)"
 speak_last() {
-  [ -e "$DIR/.mute" ] && return 0
   local text
   text="$(printf '%s' "$input" | python3 -I "$DIR/extract_speech.py" 2>/dev/null)"
   [ -z "$text" ] && return 0
+  printf '%s' "$text" > "$DIR/.last_speech"
+  [ -e "$DIR/.mute" ] && return 0
   printf '%s' "$text" | "$DIR/speak.sh" >/dev/null 2>&1
 }
+speak_again() {
+  [ -e "$DIR/.mute" ] && return 0
+  [ -s "$DIR/.last_speech" ] && "$DIR/speak.sh" < "$DIR/.last_speech" >/dev/null 2>&1
+}
 
+# Le drapeau .loop appartient à la session qui a lancé /parle : il contient son session_id. Posé par `touch`
+# (vide), il est réclamé par la première session dont la transcription mentionne ce drapeau ; les autres
+# sessions Claude ouvertes en parallèle restent muettes.
+mine=
 if [ -e "$DIR/.loop" ]; then
-  speak_last
-  texte="$("$DIR/listen.sh" 2>/dev/null)"
-  if [ -z "$(printf '%s' "$texte" | tr -d '[:space:]')" ]; then
-    n=$(( $(cat "$DIR/.loop" 2>/dev/null || echo 0) + 1 ))
-    if [ "$n" -ge 3 ]; then rm -f "$DIR/.loop"; exit 0; fi
-    printf '%s' "$n" > "$DIR/.loop"
-    texte="(silence)"
-  else
-    printf '0' > "$DIR/.loop"
+  sid="$(printf '%s' "$input" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("session_id",""))' 2>/dev/null)"
+  tp="$(printf '%s' "$input" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("transcript_path",""))' 2>/dev/null)"
+  owner="$(cat "$DIR/.loop" 2>/dev/null)"
+  if [ -n "$sid" ] && [ "${#owner}" -lt 10 ]; then
+    if [ -n "$tp" ] && grep -q 'voice/\.loop' "$tp" 2>/dev/null; then
+      printf '%s' "$sid" > "$DIR/.loop"
+      mine=1
+    fi
+  elif [ "$owner" = "$sid" ]; then
+    mine=1
   fi
+fi
+
+if [ -n "$mine" ]; then
+  speak_last
+  # Silence : on réécoute ici, sans réveiller le modèle (aucun token). Une nouvelle écoute ne démarre que
+  # dans les 90 premières secondes (pire cas ~135 s, sous le timeout de 240 s du hook) ; ensuite la boucle s'arrête.
+  debut="$(date +%s)"
+  while :; do
+    texte="$("$DIR/listen.sh" 2>/dev/null)"
+    if printf '%s' "$texte" | grep -qiE '\br[éèe]p[éèe]t(e|er|ez)\b'; then
+      speak_again
+      debut="$(date +%s)"
+      continue
+    fi
+    [ -n "$(printf '%s' "$texte" | tr -d '[:space:]')" ] && break
+    if [ $(( $(date +%s) - debut )) -gt 90 ]; then rm -f "$DIR/.loop"; exit 0; fi
+  done
   printf '%s' "$texte" | python3 -I -c '
 import json, re, sys
 t = sys.stdin.read().strip()
@@ -38,13 +64,4 @@ print(json.dumps({"decision": "block", "reason": "Message vocal de l utilisateur
   [ "${PIPESTATUS[1]}" = 3 ] && rm -f "$DIR/.loop"
   exit 0
 fi
-
-[ -e "$DIR/.speak_next" ] || exit 0
-rm -f "$DIR/.speak_next"
-[ -e "$DIR/.mute" ] && exit 0
-text="$(printf '%s' "$input" | python3 -I "$DIR/extract_speech.py" 2>/dev/null)"
-[ -z "$text" ] && exit 0
-pkill -f "$DIR/speak.sh" 2>/dev/null
-stop_play
-printf '%s' "$text" | detach "$DIR/speak.sh" >/dev/null 2>&1 &
 exit 0

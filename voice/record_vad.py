@@ -14,9 +14,10 @@ import numpy as np
 RATE = 16000
 CHUNK = RATE * 30 // 1000          # 30 ms
 CHUNK_BYTES = CHUNK * 2
-SILENCE_END_S = 1.5                # silence qui clôt la phrase
+SILENCE_END_S = float(os.environ.get("VOICE_SILENCE_END_S", "2.2"))  # silence qui clôt la phrase (pauses de réflexion tolérées)
+RELEASE_RATIO = 0.5                # une fois la parole lancée, seuil de « silence » = seuil × ce ratio (fins de phrase douces)
 WAIT_SPEECH_S = 15                 # attente max avant la première parole
-MAX_S = 30                         # durée max d'enregistrement
+MAX_S = 45                         # durée max d'enregistrement
 CALIBRATION_S = 0.3
 MIN_THRESHOLD = 250                # RMS int16 (~ -42 dBFS)
 MAX_THRESHOLD = 1200               # RMS int16 (~ -31 dBFS)
@@ -90,6 +91,8 @@ def main(out_path):
                 silent_run = 0
                 if speech_chunks >= MIN_SPEECH_CHUNKS:
                     started = True
+            elif started and level > threshold * RELEASE_RATIO:
+                silent_run = 0  # voix qui faiblit : toujours de la parole
             else:
                 silent_run += 1
             if started or speech_chunks:

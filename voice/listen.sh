@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Enregistre au micro jusqu'à ~1,5 s de silence après la parole (max 30 s), puis transcrit en FR sur stdout.
+# Enregistre au micro jusqu'à ~2,2 s de silence après la parole (max 45 s), puis transcrit en FR sur stdout.
 # Un bip signale le début de l'écoute (une seule fois). Sortie vide = aucune parole détectée.
 # Tant qu'aucune parole n'est entendue, l'écoute est relancée en silence (une tentative = 15 s d'attente) :
 # aucune nouvelle tentative après VOICE_LISTEN_START_S secondes (défaut 45), pour rester sous le délai de 90 s
-# de l'outil Bash (pire cas : tentative démarrée à 45 s + 30 s d'enregistrement + transcription).
+# de l'outil Bash (pire cas : tentative démarrée à 45 s + 45 s d'enregistrement + transcription).
 # Le serveur whisper (modèle gardé en mémoire) démarre en tâche de fond pendant que l'utilisateur parle.
 # Sauvegarde de la version précédente (une seule tentative) : listen.sh.bak
 DIR="$HOME/.claude/voice"
