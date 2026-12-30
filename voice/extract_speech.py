@@ -6,8 +6,8 @@ import re
 import sys
 
 MAX_CHARS = 4000
-LONG_CHARS = 500      # sans ligne 🔊, au-delà de cette longueur (ou de LONG_SENTENCES phrases), seul le début est lu
-LONG_SENTENCES = 4
+LONG_CHARS = 1000     # sans ligne 🔊, au-delà de cette longueur (ou de LONG_SENTENCES phrases), seul le début est lu
+LONG_SENTENCES = 8
 HEAD_SENTENCES = 2
 
 
