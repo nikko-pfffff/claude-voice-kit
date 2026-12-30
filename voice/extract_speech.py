@@ -6,6 +6,9 @@ import re
 import sys
 
 MAX_CHARS = 4000
+LONG_CHARS = 500      # sans ligne 🔊, au-delà de cette longueur (ou de LONG_SENTENCES phrases), seul le début est lu
+LONG_SENTENCES = 4
+HEAD_SENTENCES = 2
 
 
 def last_assistant_text(path):
@@ -57,6 +60,18 @@ def truncate(text):
     return cut.rsplit(" ", 1)[0] + "."
 
 
+def condense(text):
+    """Filet de sécurité si la réponse longue n'a pas de ligne 🔊 : les premières phrases, plus la dernière si
+    c'est une question (souvent la question posée à l'utilisateur), puis un renvoi vers l'écran."""
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    if len(text) <= LONG_CHARS and len(sentences) <= LONG_SENTENCES:
+        return text
+    spoken = " ".join(s.strip() for s in sentences[:HEAD_SENTENCES]) + "\n\nLa suite est à l'écran."
+    if sentences[-1].rstrip().endswith("?") and len(sentences) > HEAD_SENTENCES:
+        spoken += "\n\n" + sentences[-1].strip()  # on finit sur la question posée
+    return spoken
+
+
 def main():
     data = json.load(sys.stdin)
     # Le champ du hook est fiable ; la transcription peut ne pas contenir encore le dernier message.
@@ -66,8 +81,9 @@ def main():
     # Si la réponse se termine par une ligne « 🔊 ... » (éventuellement dans un commentaire HTML <!-- -->, masqué à l'écran), seule cette version condensée est lue.
     m = re.search(r"^\s*(?:<!--\s*)?🔊\s*(.+?)\s*(?:-->)?\s*$", text or "", flags=re.M)
     if m:
-        text = m.group(1)
-    print(truncate(clean(text or "")))
+        print(truncate(clean(m.group(1))))
+    else:
+        print(truncate(condense(clean(text or ""))))
 
 
 if __name__ == "__main__":
