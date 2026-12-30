@@ -7,11 +7,21 @@
 - Ne plus imposer Haiku au skill `/parle` : la session garde le modèle choisi par l'utilisateur ([`2e4f1c0`](https://github.com/nikko-pfffff/claude-voice-kit/commit/2e4f1c0))
 - Caler la détection de fin de phrase sur le bruit de fond, mesuré en continu pendant l'écoute et non plus une seule fois au départ : la phrase se termine quand le niveau retombe à environ deux fois le bruit ambiant ([`9efb753`](https://github.com/nikko-pfffff/claude-voice-kit/commit/9efb753))
 - Documenter l'usage vocal (déroulé d'un échange, commande « répète », arrêt, réglages) et le silence de fin de phrase de 2,2 s ([`5b2da98`](https://github.com/nikko-pfffff/claude-voice-kit/commit/5b2da98))
+- Alléger le skill `/parle` et placer la règle de la ligne 🔊 en tête, pour qu'elle ne soit plus oubliée ([`8e049e9`](https://github.com/nikko-pfffff/claude-voice-kit/commit/8e049e9))
+
+### Added
+
+- Lire seulement le début d'une réponse longue sans ligne 🔊 (deux phrases, plus la question finale), puis « La suite est à l'écran », au lieu de plusieurs minutes de lecture ([`8e049e9`](https://github.com/nikko-pfffff/claude-voice-kit/commit/8e049e9))
+
+### Removed
+
+- Supprimer `reply_listen.sh`, utilisé par l'ancienne boucle ([`8e049e9`](https://github.com/nikko-pfffff/claude-voice-kit/commit/8e049e9))
 
 ### Fixed
 
 - Terminer l'enregistrement à la fin de la phrase en présence de bruit de fond (ventilateur, musique), au lieu de continuer jusqu'à 45 s et de rater la demande ([`9efb753`](https://github.com/nikko-pfffff/claude-voice-kit/commit/9efb753))
 - Corriger la description du hook `Stop` dans la documentation ([`5b2da98`](https://github.com/nikko-pfffff/claude-voice-kit/commit/5b2da98))
+- Reconnaître « répète » et « stop » seulement dans une phrase courte : une demande qui contient ces mots n'est plus perdue ([`3b384ea`](https://github.com/nikko-pfffff/claude-voice-kit/commit/3b384ea))
 
 ## [1.1.0] - 2026-12-29
 
