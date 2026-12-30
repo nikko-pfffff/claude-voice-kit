@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.2] - 2026-12-30
+
+### Fixed
+
+- Corriger `install.sh`, qui échouait à l'étape 3 quand `voice/` contenait un sous-dossier (par exemple `__pycache__/`) : seuls les fichiers sont désormais copiés vers `~/.claude/voice` ([`3bd0699`](https://github.com/nikko-pfffff/claude-voice-kit/commit/3bd0699))
+
 ## [1.2.1] - 2026-12-30
 
 ### Changed
