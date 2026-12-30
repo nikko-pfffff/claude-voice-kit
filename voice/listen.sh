@@ -5,7 +5,6 @@
 # aucune nouvelle tentative après VOICE_LISTEN_START_S secondes (défaut 45), pour rester sous le délai de 90 s
 # de l'outil Bash (pire cas : tentative démarrée à 45 s + 45 s d'enregistrement + transcription).
 # Le serveur whisper (modèle gardé en mémoire) démarre en tâche de fond pendant que l'utilisateur parle.
-# Sauvegarde de la version précédente (une seule tentative) : listen.sh.bak
 DIR="$HOME/.claude/voice"
 . "$DIR/audio.sh"
 TMPD="$(mktemp -d)"
