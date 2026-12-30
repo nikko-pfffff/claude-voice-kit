@@ -6,8 +6,7 @@ import re
 import sys
 
 MAX_CHARS = 4000
-LONG_CHARS = 1000     # sans ligne 🔊, au-delà de cette longueur (ou de LONG_SENTENCES phrases), seul le début est lu
-LONG_SENTENCES = 8
+LONG_CHARS = 800      # sans ligne 🔊, au-delà de cette longueur (~40 s de lecture à ~20 car./s), seul le début est lu
 HEAD_SENTENCES = 2
 
 
@@ -64,7 +63,7 @@ def condense(text):
     """Filet de sécurité si la réponse longue n'a pas de ligne 🔊 : les premières phrases, plus la dernière si
     c'est une question (souvent la question posée à l'utilisateur), puis un renvoi vers l'écran."""
     sentences = [s for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
-    if len(text) <= LONG_CHARS and len(sentences) <= LONG_SENTENCES:
+    if len(text) <= LONG_CHARS:
         return text
     spoken = " ".join(s.strip() for s in sentences[:HEAD_SENTENCES]) + "\n\nLa suite est à l'écran."
     if sentences[-1].rstrip().endswith("?") and len(sentences) > HEAD_SENTENCES:

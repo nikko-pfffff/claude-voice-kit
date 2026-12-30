@@ -49,7 +49,7 @@ Puis dans Claude Code : `/parle`, parler après le bip et vérifier que la répo
 ### Déroulé d'un échange
 
 1. `/parle` lance l'écoute (bip). Le script enregistre jusqu'à ~2,2 s de silence après la parole (45 s maximum) et transcrit en local.
-2. Claude répond à l'écran. Si sa réponse écrite est longue (plus d'environ 8 phrases) ou si l'essentiel est dans du code ou un tableau, il termine par une ligne `🔊` qui en donne la version parlée ; sinon tout le texte est lu. Si une réponse longue n'a pas de ligne `🔊`, seules les deux premières phrases sont lues (plus la dernière si c'est une question), suivies de « La suite est à l'écran ».
+2. Claude répond à l'écran. Si sa réponse écrite dépasse environ 800 caractères (~40 s de lecture) ou si l'essentiel est dans du code ou un tableau, il termine par une ligne `🔊` qui en donne la version parlée ; sinon tout le texte est lu. Si une réponse longue n'a pas de ligne `🔊`, seules les deux premières phrases sont lues (plus la dernière si c'est une question), suivies de « La suite est à l'écran ».
 3. Le hook `Stop` lit cette réponse, rouvre le micro (bip) et renvoie ta transcription à Claude comme « Message vocal de l'utilisateur ».
 4. Les silences ne réveillent jamais le modèle : le hook réécoute seul pendant ~2 minutes, puis arrête la boucle.
 

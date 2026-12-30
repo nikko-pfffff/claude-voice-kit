@@ -7,7 +7,7 @@ description: Conversation vocale locale. Écoute l'utilisateur au micro (faster-
 
 ## Règle principale : la ligne 🔊
 
-Toute réponse de plus de ~8 phrases (~1 000 caractères), ou dont l'essentiel est dans un tableau ou du code, **se termine par une dernière ligne `🔊 <version parlée>`** : 2 à 4 phrases naturelles en français, fidèles (résultat, décision, question posée), sans emoji, liste, code ni URL. Une réponse plus courte, même avec une courte liste, n'en a pas besoin : elle est lue en entier. Sans ligne 🔊, une réponse longue n'est lue qu'en partie.
+Toute réponse de plus de ~800 caractères (~40 s de lecture), ou dont l'essentiel est dans un tableau ou du code, **se termine par une dernière ligne `🔊 <version parlée>`** : 2 à 4 phrases naturelles en français, fidèles (résultat, décision, question posée), sans emoji, liste, code ni URL. Une réponse plus courte, même avec une courte liste, n'en a pas besoin : elle est lue en entier. Sans ligne 🔊, une réponse longue n'est lue qu'en partie.
 
 ## Démarrage
 
