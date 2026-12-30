@@ -46,7 +46,8 @@ if [ -n "$mine" ]; then
   debut="$(date +%s)"
   while :; do
     texte="$("$DIR/listen.sh" 2>/dev/null)"
-    if printf '%s' "$texte" | grep -qiE '\br[éèe]p[éèe]t(e|er|ez)\b'; then
+    # « répète » seulement en phrase courte : « peux-tu répéter la commande en l'adaptant » va au modèle.
+    if [ $(( $(printf '%s' "$texte" | wc -w) )) -le 5 ] && printf '%s' "$texte" | grep -qiE '\br[éèe]p[éèe]t(e|er|ez)\b'; then
       speak_again
       debut="$(date +%s)"
       continue
@@ -57,7 +58,8 @@ if [ -n "$mine" ]; then
   printf '%s' "$texte" | python3 -I -c '
 import json, re, sys
 t = sys.stdin.read().strip()
-if re.search(r"\b(stop|on arrête|c.est bon pour aujourd.hui)\b", t, re.I):
+# Arrêt seulement sur une phrase courte : « le bouton stop ne marche pas » va au modèle.
+if len(t.split()) <= 6 and re.search(r"\b(stop|on arrête|c.est bon pour aujourd.hui)\b", t, re.I):
     sys.exit(3)
 print(json.dumps({"decision": "block", "reason": "Message vocal de l utilisateur : " + t}))
 '

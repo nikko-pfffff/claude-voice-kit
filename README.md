@@ -26,8 +26,10 @@ Puis, dans Claude Code : `/hooks` (ou redémarrer) pour charger le hook, et `/pa
 
 | Tu dis | Effet |
 |---|---|
-| « **répète** » | Relit la dernière réponse parlée. Le modèle n'est pas sollicité : aucun coût, réponse immédiate, répétable autant de fois que nécessaire. |
-| « **stop** », « on arrête », « c'est bon pour aujourd'hui » | Termine la conversation vocale. |
+| « **répète** » (phrase courte) | Relit la dernière réponse parlée. Le modèle n'est pas sollicité : aucun coût, réponse immédiate, répétable autant de fois que nécessaire. |
+| « **stop** », « on arrête », « c'est bon pour aujourd'hui » (phrase courte) | Termine la conversation vocale. |
+
+Ces commandes ne sont reconnues que dites seules, en quelques mots : « le bouton stop ne marche pas » ou « peux-tu répéter la commande en l'adaptant » sont transmis à Claude comme une demande normale.
 
 La conversation s'arrête aussi si tu tapes un message au clavier, ou après environ 2 minutes sans parole.
 

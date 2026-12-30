@@ -49,7 +49,7 @@ Puis dans Claude Code : `/parle`, parler après le bip et vérifier que la répo
 ### Déroulé d'un échange
 
 1. `/parle` lance l'écoute (bip). Le script enregistre jusqu'à ~2,2 s de silence après la parole (45 s maximum) et transcrit en local.
-2. Claude répond à l'écran. Si sa réponse écrite est longue ou contient du code, un tableau ou une liste, il termine par une ligne `🔊` qui en donne la version parlée ; sinon tout le texte est lu.
+2. Claude répond à l'écran. Si sa réponse écrite est longue ou contient du code, un tableau ou une liste, il termine par une ligne `🔊` qui en donne la version parlée ; sinon tout le texte est lu. Si une réponse longue n'a pas de ligne `🔊`, seules les deux premières phrases sont lues (plus la dernière si c'est une question), suivies de « La suite est à l'écran ».
 3. Le hook `Stop` lit cette réponse, rouvre le micro (bip) et renvoie ta transcription à Claude comme « Message vocal de l'utilisateur ».
 4. Les silences ne réveillent jamais le modèle : le hook réécoute seul pendant ~2 minutes, puis arrête la boucle.
 
@@ -57,8 +57,8 @@ Puis dans Claude Code : `/parle`, parler après le bip et vérifier que la répo
 
 | Tu dis | Effet |
 |---|---|
-| « répète » | Relit la dernière réponse parlée (mémorisée dans `~/.claude/voice/.last_speech`). Traité par le hook seul : le modèle n'est pas appelé, donc sans coût. Le compteur de silence repart à zéro. |
-| « stop », « on arrête », « c'est bon pour aujourd'hui » | Termine la boucle. |
+| « répète » (5 mots au plus) | Relit la dernière réponse parlée (mémorisée dans `~/.claude/voice/.last_speech`). Traité par le hook seul : le modèle n'est pas appelé, donc sans coût. Le compteur de silence repart à zéro. |
+| « stop », « on arrête », « c'est bon pour aujourd'hui » (6 mots au plus) | Termine la boucle. |
 
 La boucle s'arrête aussi à la frappe d'un message au clavier. Elle appartient à la session qui a lancé `/parle` : les autres sessions ouvertes restent muettes.
 
