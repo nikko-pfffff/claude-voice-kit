@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] - 2026-12-30
+
+### Changed
+
+- Fixer le seuil de lecture intégrale à 800 caractères (environ 40 s de lecture), sans critère de nombre de phrases : une réponse plus courte est lue en entier, même avec une courte liste, et le skill ne demande la ligne 🔊 qu'au-delà ([`1ebbf1a`](https://github.com/nikko-pfffff/claude-voice-kit/commit/1ebbf1a), [`f916fec`](https://github.com/nikko-pfffff/claude-voice-kit/commit/f916fec))
+
 ## [1.2.0] - 2026-12-30
 
 ### Changed
