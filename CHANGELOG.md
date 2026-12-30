@@ -5,7 +5,13 @@
 ### Changed
 
 - Ne plus imposer Haiku au skill `/parle` : la session garde le modèle choisi par l'utilisateur ([`2e4f1c0`](https://github.com/nikko-pfffff/claude-voice-kit/commit/2e4f1c0))
-- Documenter l'usage vocal (déroulé d'un échange, commande « répète », arrêt, réglages) et corriger la description du hook et le silence de fin de phrase (2,2 s) ([`5b2da98`](https://github.com/nikko-pfffff/claude-voice-kit/commit/5b2da98))
+- Caler la détection de fin de phrase sur le bruit de fond, mesuré en continu pendant l'écoute et non plus une seule fois au départ : la phrase se termine quand le niveau retombe à environ deux fois le bruit ambiant ([`9efb753`](https://github.com/nikko-pfffff/claude-voice-kit/commit/9efb753))
+- Documenter l'usage vocal (déroulé d'un échange, commande « répète », arrêt, réglages) et le silence de fin de phrase de 2,2 s ([`5b2da98`](https://github.com/nikko-pfffff/claude-voice-kit/commit/5b2da98))
+
+### Fixed
+
+- Terminer l'enregistrement à la fin de la phrase en présence de bruit de fond (ventilateur, musique), au lieu de continuer jusqu'à 45 s et de rater la demande ([`9efb753`](https://github.com/nikko-pfffff/claude-voice-kit/commit/9efb753))
+- Corriger la description du hook `Stop` dans la documentation ([`5b2da98`](https://github.com/nikko-pfffff/claude-voice-kit/commit/5b2da98))
 
 ## [1.1.0] - 2026-12-29
 
