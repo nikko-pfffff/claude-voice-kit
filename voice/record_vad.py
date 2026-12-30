@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import wave
+from collections import deque
 
 import numpy as np
 
@@ -15,7 +16,9 @@ RATE = 16000
 CHUNK = RATE * 30 // 1000          # 30 ms
 CHUNK_BYTES = CHUNK * 2
 SILENCE_END_S = float(os.environ.get("VOICE_SILENCE_END_S", "2.2"))  # silence qui clôt la phrase (pauses de réflexion tolérées)
-RELEASE_RATIO = 0.5                # une fois la parole lancée, seuil de « silence » = seuil × ce ratio (fins de phrase douces)
+NOISE_WINDOW = 100                 # chunks (~3 s) de bruit de fond récents utilisés pour suivre le bruit ambiant
+NOISE_MARGIN = 2.0                 # fin de phrase : « silence » = bruit de fond × cette marge (ventilateur, ambiance)
+MIN_RELEASE = 150                  # RMS int16 : plancher du seuil de fin de phrase dans une pièce très calme
 WAIT_SPEECH_S = 15                 # attente max avant la première parole
 MAX_S = 45                         # durée max d'enregistrement
 CALIBRATION_S = 0.3
@@ -68,6 +71,8 @@ def rms(buf):
 def main(out_path):
     proc = subprocess.Popen(capture_command(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     frames, noise, threshold = [], [], None
+    quiet = deque(maxlen=NOISE_WINDOW)  # chunks non vocaux récents : suivi du bruit de fond
+    floor = release = 0.0
     speech_chunks = silent_run = total = 0
     peak = 0.0
     started = False
@@ -83,7 +88,10 @@ def main(out_path):
                 noise.append(level)
                 if len(noise) * 0.03 >= CALIBRATION_S:
                     # Niveau le plus calme de la fenêtre (on peut déjà parler) ; seuil plafonné pour rester sous une voix normale.
-                    threshold = min(MAX_THRESHOLD, max(MIN_THRESHOLD, 3 * float(np.percentile(noise, 20))))
+                    floor = float(np.percentile(noise, 20))
+                    threshold = min(MAX_THRESHOLD, max(MIN_THRESHOLD, 3 * floor))
+                    quiet.extend(noise)
+                    release = max(MIN_RELEASE, NOISE_MARGIN * floor)
                 continue
             peak = max(peak, level)
             if level > threshold:
@@ -91,10 +99,15 @@ def main(out_path):
                 silent_run = 0
                 if speech_chunks >= MIN_SPEECH_CHUNKS:
                     started = True
-            elif started and level > threshold * RELEASE_RATIO:
-                silent_run = 0  # voix qui faiblit : toujours de la parole
+            elif started and level > release:
+                silent_run = 0  # voix qui faiblit mais reste au-dessus du bruit de fond : toujours de la parole
             else:
                 silent_run += 1
+            if not started and level <= threshold:
+                # Bruit de fond suivi en continu : le ventilateur ou l'ambiance qui change ne fausse plus la fin de phrase.
+                quiet.append(level)
+                floor = float(np.percentile(quiet, 20))
+                release = max(MIN_RELEASE, NOISE_MARGIN * floor)
             if started or speech_chunks:
                 frames.append(buf)
             elif len(frames) < 10:
