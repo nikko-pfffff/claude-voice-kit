@@ -24,7 +24,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 echo "== 3/6 Scripts du kit -> $VOICE"
 mkdir -p "$VOICE" "$HOME/.claude/skills/parle"
-cp "$KIT"/voice/* "$VOICE"/
+find "$KIT/voice" -maxdepth 1 -type f -exec cp {} "$VOICE"/ \;
 chmod +x "$VOICE"/*.sh
 cp "$KIT"/skills/parle/SKILL.md "$HOME/.claude/skills/parle/"
 
