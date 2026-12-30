@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] - 2026-12-30
+
+### Changed
+
+- Ne plus imposer Haiku au skill `/parle` : la session garde le modèle choisi par l'utilisateur ([`2e4f1c0`](https://github.com/nikko-pfffff/claude-voice-kit/commit/2e4f1c0))
+- Documenter l'usage vocal (déroulé d'un échange, commande « répète », arrêt, réglages) et corriger la description du hook et le silence de fin de phrase (2,2 s) ([`5b2da98`](https://github.com/nikko-pfffff/claude-voice-kit/commit/5b2da98))
+
 ## [1.1.0] - 2026-12-29
 
 ### Changed
