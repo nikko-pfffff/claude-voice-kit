@@ -1,6 +1,5 @@
 ---
 name: parle
-model: claude-haiku-5-5
 description: Conversation vocale locale. Écoute l'utilisateur au micro (faster-whisper), traite la transcription comme son message, et répond brièvement (le hook Stop lit la réponse à voix haute avec piper). À utiliser quand l'utilisateur tape /parle ou veut dialoguer à voix haute.
 ---
 
