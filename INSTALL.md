@@ -4,7 +4,7 @@ Dialogue vocal 100 % local et gratuit : tu parles au micro, Claude répond à vo
 
 - **Écoute** : `faster-whisper` (modèle `small`, CPU), gardé en mémoire par un petit serveur local.
 - **Voix** : `piper` (voix française `fr_FR-siwis-medium`).
-- **Intégration** : skill `/parle` (boucle de conversation) + hook `Stop` qui lit la réponse finale à la sortie de `/parle` uniquement ; hors `/parle`, les échanges restent écrits.
+- **Intégration** : skill `/parle` (lance la conversation) + hook `Stop`. Pendant `/parle`, le hook lit la réponse à voix haute, écoute la suite et relance Claude avec la transcription. Hors `/parle`, les échanges restent écrits.
 
 ## Pré-requis
 
@@ -42,23 +42,50 @@ echo "Bonjour, ceci est un test" | ~/.claude/voice/speak.sh   # tu dois entendre
 ~/.claude/voice/listen.sh                                     # bip, parle, le texte s'affiche
 ```
 
-Puis dans Claude Code : poser une question au clavier (la réponse est lue), puis `/parle`.
+Puis dans Claude Code : `/parle`, parler après le bip et vérifier que la réponse est lue.
 
 ## Usage
 
+### Déroulé d'un échange
+
+1. `/parle` lance l'écoute (bip). Le script enregistre jusqu'à ~2,2 s de silence après la parole (45 s maximum) et transcrit en local.
+2. Claude répond à l'écran. Si sa réponse écrite est longue ou contient du code, un tableau ou une liste, il termine par une ligne `🔊` qui en donne la version parlée ; sinon tout le texte est lu.
+3. Le hook `Stop` lit cette réponse, rouvre le micro (bip) et renvoie ta transcription à Claude comme « Message vocal de l'utilisateur ».
+4. Les silences ne réveillent jamais le modèle : le hook réécoute seul pendant ~2 minutes, puis arrête la boucle.
+
+### Commandes vocales
+
+| Tu dis | Effet |
+|---|---|
+| « répète » | Relit la dernière réponse parlée (mémorisée dans `~/.claude/voice/.last_speech`). Traité par le hook seul : le modèle n'est pas appelé, donc sans coût. Le compteur de silence repart à zéro. |
+| « stop », « on arrête », « c'est bon pour aujourd'hui » | Termine la boucle. |
+
+La boucle s'arrête aussi à la frappe d'un message au clavier. Elle appartient à la session qui a lancé `/parle` : les autres sessions ouvertes restent muettes.
+
+### Actions
+
 | Action | Commande |
 |---|---|
-| Conversation vocale | `/parle` (parle après le bip ; dire « on arrête » pour sortir) |
+| Conversation vocale | `/parle` |
 | Couper la voix | `touch ~/.claude/voice/.mute` |
 | Rétablir la voix | `rm ~/.claude/voice/.mute` |
 | Changer de micro (macOS) | `~/.claude/voice/mic_setup.sh` |
 | Arrêter le serveur whisper | `pkill -f whisper_server.py` (s'arrête seul après 30 min d'inactivité) |
 
+### Réglages (variables d'environnement)
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `VOICE_SILENCE_END_S` | `2.2` | Silence (en secondes) qui clôt une phrase. À augmenter si tu es coupé pendant tes pauses de réflexion. |
+| `VOICE_LISTEN_START_S` | `45` | Aucune nouvelle tentative d'écoute après ce délai (en secondes) ; reste sous le délai de 90 s de l'outil Bash. |
+| `VOICE_PARA_PAUSE` | `0.7` | Pause (en secondes) entre deux paragraphes lus. |
+| `VOICE_MIC_INPUT`, `VOICE_MIC_CHANNEL` | — | Choix du micro (macOS) ; voir Dépannage. |
+
 ## Coût d'usage
 
 L'écoute (whisper) et la voix (piper) sont locales et gratuites : seul le modèle de Claude Code est facturé, et il ne rédige que les réponses. Le coût vient surtout de la relecture du contexte à chaque requête.
 
-- **Silences** : `listen.sh` réessaie en silence (un seul bip) tant qu'aucune parole n'est entendue, puis rend la main après environ une minute. Cela évite qu'une requête soit consommée à chaque silence de 15 s. Réglage : `VOICE_LISTEN_START_S` (défaut `45` : plus aucune tentative démarrée après ce délai en secondes ; le total reste sous le délai de 90 s de l'outil Bash).
+- **Silences et « répète »** : le hook réécoute lui-même après un silence et relit la dernière réponse sur « répète », sans appeler le modèle. Aucune requête n'est consommée tant que tu ne dis rien d'autre ; la boucle s'arrête après ~2 minutes sans parole. `listen.sh` réessaie en silence (un seul bip) pendant ~1 minute : voir `VOICE_LISTEN_START_S`.
 - **Questions simples** : ouvrir une session courte (`/clear`) sur un modèle léger (`/model`, Haiku), et garder le modèle courant pour les décisions critiques.
 - **Contexte long** : le coût de chaque requête croît avec la taille du contexte (et certains modèles légers passent à une grille plus chère au-delà de 100 000 tokens) ; suggérer `/clear` ou une nouvelle session avant de continuer en vocal.
 

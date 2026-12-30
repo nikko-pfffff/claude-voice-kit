@@ -4,12 +4,38 @@ Dialogue vocal **100 % local** pour [Claude Code](https://claude.com/claude-code
 
 - **Écoute** : `faster-whisper` (modèle `small`, CPU).
 - **Voix** : `piper` (voix française `fr_FR-siwis-medium`).
-- **Intégration** : skill `/parle` (boucle de conversation) + hook `Stop` (lit les réponses).
-- **Plateformes** : macOS et Linux/WSL2. Installation : voir [INSTALL.md](INSTALL.md).
+- **Intégration** : skill `/parle` (lance la conversation) + hook `Stop` (lit la réponse, écoute la suite, relance Claude).
+- **Plateformes** : macOS et Linux/WSL2. Installation détaillée : [INSTALL.md](INSTALL.md).
+
+## Démarrage rapide
 
 ```bash
-./install.sh     # puis, dans Claude Code : /hooks (ou redémarrer) et /parle
+./install.sh     # une fois
 ```
+
+Puis, dans Claude Code : `/hooks` (ou redémarrer) pour charger le hook, et `/parle` pour démarrer.
+
+## Utilisation
+
+1. Tape `/parle`. Un bip signale que le micro écoute.
+2. Parle, puis fais une pause : l'enregistrement s'arrête après environ 2 secondes de silence.
+3. Claude répond **à l'écran** ; une version parlée est lue à voix haute, puis le micro se rouvre après un bip.
+4. Continue la conversation de la même façon.
+
+### Commandes vocales
+
+| Tu dis | Effet |
+|---|---|
+| « **répète** » | Relit la dernière réponse parlée. Le modèle n'est pas sollicité : aucun coût, réponse immédiate, répétable autant de fois que nécessaire. |
+| « **stop** », « on arrête », « c'est bon pour aujourd'hui » | Termine la conversation vocale. |
+
+La conversation s'arrête aussi si tu tapes un message au clavier, ou après environ 2 minutes sans parole.
+
+### Bon à savoir
+
+- **Une seule session écoute.** Seule la session qui a lancé `/parle` parle et écoute ; les autres sessions Claude Code ouvertes restent muettes.
+- **Couper la voix** : `touch ~/.claude/voice/.mute` (rétablir : `rm ~/.claude/voice/.mute`).
+- **Réglages, dépannage, coût** : voir [INSTALL.md](INSTALL.md).
 
 ## À savoir avant d'utiliser
 
