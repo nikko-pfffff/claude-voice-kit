@@ -7,6 +7,8 @@ description: Conversation vocale locale. Écoute l'utilisateur au micro (faster-
 
 ## Règle principale : la ligne 🔊
 
+**Uniquement tant que le mode vocal est actif** : il l'est depuis `/parle` jusqu'à l'arrêt (« stop », « on arrête », message tapé au clavier, `.loop` supprimé). Dès qu'il est arrêté, ou si l'utilisateur écrit au clavier sans avoir relancé `/parle`, n'écris plus jamais de ligne 🔊.
+
 Toute réponse de plus de ~800 caractères (~40 s de lecture), ou dont l'essentiel est dans un tableau ou du code, **se termine par une dernière ligne `🔊 <version parlée>`** : 2 à 4 phrases naturelles en français, fidèles (résultat, décision, question posée), sans emoji, liste, code ni URL. Une réponse plus courte, même avec une courte liste, n'en a pas besoin : elle est lue en entier. Sans ligne 🔊, une réponse longue n'est lue qu'en partie.
 
 ## Démarrage
