@@ -36,6 +36,7 @@ La conversation s'arrête aussi si tu tapes un message au clavier, ou après env
 ### Bon à savoir
 
 - **Une seule session écoute.** Seule la session qui a lancé `/parle` parle et écoute ; les autres sessions Claude Code ouvertes restent muettes.
+- **Termine par « stop ».** C'est ce qui libère le drapeau de la boucle vocale ; sinon les prochaines sessions restent muettes (remède dans la section Dépannage de [INSTALL.md](INSTALL.md)).
 - **Couper la voix** : `touch ~/.claude/voice/.mute` (rétablir : `rm ~/.claude/voice/.mute`).
 - **Réglages, dépannage, coût** : voir [INSTALL.md](INSTALL.md).
 

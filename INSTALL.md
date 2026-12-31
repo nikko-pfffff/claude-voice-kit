@@ -62,6 +62,8 @@ Puis dans Claude Code : `/parle`, parler après le bip et vérifier que la répo
 
 La boucle s'arrête aussi à la frappe d'un message au clavier. Elle appartient à la session qui a lancé `/parle` : les autres sessions ouvertes restent muettes.
 
+> **Termine toujours une session vocale en disant « stop ».** C'est ce qui libère le drapeau `~/.claude/voice/.loop`. Fermer la session autrement (fermeture du terminal, `/exit`, `Ctrl+C`) le laisse en place et la session vocale suivante restera muette : voir Dépannage.
+
 ### Actions
 
 | Action | Commande |
@@ -102,6 +104,17 @@ L'écoute (whisper) et la voix (piper) sont locales et gratuites : seul le modè
 | `CERTIFICATE_VERIFY_FAILED` | Proxy d'entreprise : les modèles sont téléchargés avec `curl` par le script, ne pas laisser Python les télécharger. |
 | Hook sans effet | Relancer `/hooks` ou Claude Code ; `python3 -c "import json;json.load(open('$HOME/.claude/settings.json'))"`. |
 | Transcription lente | Premier appel = chargement du modèle (~5 s). Remplacer `small` par `base` dans `whisper_server.py` si la machine est faible. |
+| Session muette : la voix ne parle plus alors que `/parle` est lancé | Une autre session (souvent fermée sans dire « stop ») détient encore le drapeau `~/.claude/voice/.loop`. Voir « Libérer une session mal fermée » ci-dessous. |
+
+### Libérer une session mal fermée
+
+Le drapeau `~/.claude/voice/.loop` contient l'identifiant de la session qui possède la boucle vocale : seule celle-ci parle et écoute. Une session fermée sans « stop » le garde, et les autres restent muettes.
+
+1. Ferme les autres sessions vocales, ou dis « stop » dans celle qui est encore ouverte.
+2. Libère le drapeau : `rm -f ~/.claude/voice/.loop`.
+3. Relance `/parle` dans la session voulue : elle réclame le drapeau.
+
+Si la session courante est déjà en mode vocal, `: > ~/.claude/voice/.loop` remet le drapeau à zéro sans le supprimer : la première session qui termine son tour le réclame. Ne lance pas `/parle` dans deux sessions à la fois.
 
 ## Où sont les choses
 
