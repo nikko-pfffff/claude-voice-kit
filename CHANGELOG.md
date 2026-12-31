@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.3] - 2026-12-31
+
+### Fixed
+
+- Ne plus afficher la ligne 🔊 (version condensée) quand le mode vocal n'est pas actif : la règle du skill `/parle` restait en contexte après l'arrêt de la boucle et n'est désormais appliquée que tant que le mode vocal est actif ([`09da03c`](https://github.com/nikko-pfffff/claude-voice-kit/commit/09da03c))
+
 ## [1.2.2] - 2026-12-30
 
 ### Fixed
