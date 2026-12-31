@@ -48,10 +48,10 @@ Puis dans Claude Code : `/parle`, parler après le bip et vérifier que la répo
 
 ### Déroulé d'un échange
 
-1. `/parle` lance l'écoute (bip). Le script enregistre jusqu'à ~2,2 s de silence après la parole (45 s maximum) et transcrit en local.
+1. `/parle` lance l'écoute (bip). Le script enregistre jusqu'à ~2,2 s de silence après la parole (45 s maximum par phrase, voir `VOICE_MAX_S`) et transcrit en local.
 2. Claude répond à l'écran. Si sa réponse écrite dépasse environ 800 caractères (~40 s de lecture) ou si l'essentiel est dans du code ou un tableau, il termine par une ligne `🔊` qui en donne la version parlée ; sinon tout le texte est lu. Si une réponse longue n'a pas de ligne `🔊`, seules les deux premières phrases sont lues (plus la dernière si c'est une question), suivies de « La suite est à l'écran ».
 3. Le hook `Stop` lit cette réponse, rouvre le micro (bip) et renvoie ta transcription à Claude comme « Message vocal de l'utilisateur ».
-4. Les silences ne réveillent jamais le modèle : le hook réécoute seul pendant ~2 minutes, puis arrête la boucle.
+4. Les silences ne réveillent jamais le modèle : le hook réécoute seul (un nouveau bip toutes les ~45 s), puis arrête la boucle après 90 s de silence total (réglable : `VOICE_IDLE_STOP_S`).
 
 ### Commandes vocales
 
@@ -79,7 +79,10 @@ La boucle s'arrête aussi à la frappe d'un message au clavier. Elle appartient 
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `VOICE_SILENCE_END_S` | `2.2` | Silence (en secondes) qui clôt une phrase. À augmenter si tu es coupé pendant tes pauses de réflexion. |
+| `VOICE_WAIT_SPEECH_S` | `15` | Attente maximale (en secondes) d'une première parole par tentative d'écoute, avant de relancer en silence. |
+| `VOICE_MAX_S` | `45` | Durée maximale (en secondes) d'un enregistrement. À relever avec le délai de l'outil Bash si tu l'allonges. |
 | `VOICE_LISTEN_START_S` | `45` | Aucune nouvelle tentative d'écoute après ce délai (en secondes) ; reste sous le délai de 90 s de l'outil Bash. |
+| `VOICE_IDLE_STOP_S` | `90` | Silence total (en secondes) après lequel la boucle vocale s'arrête d'elle-même. Le hook Stop a un timeout de 240 s : garde cette valeur + ~45 s sous ce plafond. |
 | `VOICE_PARA_PAUSE` | `0.7` | Pause (en secondes) entre deux paragraphes lus. |
 | `VOICE_MIC_INPUT`, `VOICE_MIC_CHANNEL` | — | Choix du micro (macOS) ; voir Dépannage. |
 
@@ -87,7 +90,7 @@ La boucle s'arrête aussi à la frappe d'un message au clavier. Elle appartient 
 
 L'écoute (whisper) et la voix (piper) sont locales et gratuites : seul le modèle de Claude Code est facturé, et il ne rédige que les réponses. Le coût vient surtout de la relecture du contexte à chaque requête.
 
-- **Silences et « répète »** : le hook réécoute lui-même après un silence et relit la dernière réponse sur « répète », sans appeler le modèle. Aucune requête n'est consommée tant que tu ne dis rien d'autre ; la boucle s'arrête après ~2 minutes sans parole. `listen.sh` réessaie en silence (un seul bip) pendant ~1 minute : voir `VOICE_LISTEN_START_S`.
+- **Silences et « répète »** : le hook réécoute lui-même après un silence et relit la dernière réponse sur « répète », sans appeler le modèle. Aucune requête n'est consommée tant que tu ne dis rien d'autre ; la boucle s'arrête après 90 s sans parole (`VOICE_IDLE_STOP_S`). `listen.sh` réessaie en silence (un seul bip, tentatives de `VOICE_WAIT_SPEECH_S` = 15 s) pendant ~45 s, puis le hook le relance : voir `VOICE_LISTEN_START_S`.
 - **Questions simples** : ouvrir une session courte (`/clear`) sur un modèle léger (`/model`, Haiku), et garder le modèle courant pour les décisions critiques.
 - **Contexte long** : le coût de chaque requête croît avec la taille du contexte (et certains modèles légers passent à une grille plus chère au-delà de 100 000 tokens) ; suggérer `/clear` ou une nouvelle session avant de continuer en vocal.
 

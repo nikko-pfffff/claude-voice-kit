@@ -42,7 +42,7 @@ fi
 if [ -n "$mine" ]; then
   speak_last
   # Silence : on réécoute ici, sans réveiller le modèle (aucun token). Une nouvelle écoute ne démarre que
-  # dans les 90 premières secondes (pire cas ~135 s, sous le timeout de 240 s du hook) ; ensuite la boucle s'arrête.
+  # dans les VOICE_IDLE_STOP_S premières secondes (défaut 90, pire cas ~135 s, sous le timeout de 240 s du hook) ; ensuite la boucle s'arrête.
   debut="$(date +%s)"
   while :; do
     texte="$("$DIR/listen.sh" 2>/dev/null)"
@@ -53,7 +53,7 @@ if [ -n "$mine" ]; then
       continue
     fi
     [ -n "$(printf '%s' "$texte" | tr -d '[:space:]')" ] && break
-    if [ $(( $(date +%s) - debut )) -gt 90 ]; then rm -f "$DIR/.loop"; exit 0; fi
+    if [ $(( $(date +%s) - debut )) -gt "${VOICE_IDLE_STOP_S:-90}" ]; then rm -f "$DIR/.loop"; exit 0; fi
   done
   printf '%s' "$texte" | python3 -I -c '
 import json, re, sys

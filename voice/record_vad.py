@@ -19,8 +19,8 @@ SILENCE_END_S = float(os.environ.get("VOICE_SILENCE_END_S", "2.2"))  # silence q
 NOISE_WINDOW = 100                 # chunks (~3 s) de bruit de fond récents utilisés pour suivre le bruit ambiant
 NOISE_MARGIN = 2.0                 # fin de phrase : « silence » = bruit de fond × cette marge (ventilateur, ambiance)
 MIN_RELEASE = 150                  # RMS int16 : plancher du seuil de fin de phrase dans une pièce très calme
-WAIT_SPEECH_S = 15                 # attente max avant la première parole
-MAX_S = 45                         # durée max d'enregistrement
+WAIT_SPEECH_S = float(os.environ.get("VOICE_WAIT_SPEECH_S", "15"))  # attente max avant la première parole (par tentative)
+MAX_S = float(os.environ.get("VOICE_MAX_S", "45"))  # durée max d'enregistrement
 CALIBRATION_S = 0.3
 MIN_THRESHOLD = 250                # RMS int16 (~ -42 dBFS)
 MAX_THRESHOLD = 1200               # RMS int16 (~ -31 dBFS)
