@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0] - 2026-12-31
+
+### Added
+
+- Rendre réglables par variable d'environnement trois durées jusque-là codées en dur ([`fdb18a6`](https://github.com/nikko-pfffff/claude-voice-kit/commit/fdb18a6)) :
+  - `VOICE_WAIT_SPEECH_S` (défaut 15 s) : attente de la première parole à chaque tentative d'écoute, avant relance silencieuse ;
+  - `VOICE_MAX_S` (défaut 45 s) : durée maximale d'une phrase enregistrée ;
+  - `VOICE_IDLE_STOP_S` (défaut 90 s) : silence total après lequel le hook Stop arrête la boucle vocale. Rester sous le timeout de 240 s du hook (valeur + ~45 s).
+- Compléter le tableau des réglages de `INSTALL.md` avec ces trois variables ([`fdb18a6`](https://github.com/nikko-pfffff/claude-voice-kit/commit/fdb18a6)).
+
+### Fixed
+
+- Corriger les durées annoncées dans `INSTALL.md` : arrêt de la boucle après 90 s de silence (et non « ~2 minutes »), nouveau bip toutes les ~45 s ([`fdb18a6`](https://github.com/nikko-pfffff/claude-voice-kit/commit/fdb18a6)).
+
 ## [1.2.3] - 2026-12-31
 
 ### Fixed
